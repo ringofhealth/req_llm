@@ -220,6 +220,38 @@ defmodule ReqLLM.Provider.DefaultsTest do
       assert chunk.arguments == %{}
     end
 
+    test "does not crash when tool_call arguments decode to a non-map JSON value", %{model: model} do
+      # This simulates some streaming providers emitting partial tool call argument fragments
+      # that are valid JSON but not an object (e.g. a string like ","), which must not crash.
+      non_map_args_event = %{
+        data: %{
+          "choices" => [
+            %{
+              "delta" => %{
+                "tool_calls" => [
+                  %{
+                    "id" => "call_123",
+                    "type" => "function",
+                    "index" => 0,
+                    "function" => %{
+                      "name" => "get_weather",
+                      "arguments" => ~s(",")
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+
+      [chunk] = Defaults.default_decode_stream_event(non_map_args_event, model)
+      assert chunk.type == :tool_call
+      assert chunk.name == "get_weather"
+      assert chunk.arguments == %{}
+      assert chunk.metadata == %{id: "call_123", index: 0}
+    end
+
     test "handles nil tool names in streaming deltas", %{model: model} do
       nil_name_event = %{
         data: %{

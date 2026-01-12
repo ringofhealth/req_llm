@@ -755,7 +755,12 @@ defmodule ReqLLM.Provider.Defaults do
          "function" => %{"name" => name, "arguments" => args_json}
        }) do
     case Jason.decode(args_json || "{}") do
-      {:ok, args} -> ReqLLM.StreamChunk.tool_call(name, args, %{id: id})
+      {:ok, args} when is_map(args) ->
+        ReqLLM.StreamChunk.tool_call(name, args, %{id: id})
+
+      {:ok, _} ->
+        nil
+
       {:error, _} -> nil
     end
   end
@@ -799,8 +804,14 @@ defmodule ReqLLM.Provider.Defaults do
        })
        when is_binary(name) do
     case Jason.decode(args_json || "{}") do
-      {:ok, args} -> ReqLLM.StreamChunk.tool_call(name, args, %{id: id, index: index})
-      {:error, _} -> ReqLLM.StreamChunk.tool_call(name, %{}, %{id: id, index: index})
+      {:ok, args} when is_map(args) ->
+        ReqLLM.StreamChunk.tool_call(name, args, %{id: id, index: index})
+
+      {:ok, _} ->
+        ReqLLM.StreamChunk.tool_call(name, %{}, %{id: id, index: index})
+
+      {:error, _} ->
+        ReqLLM.StreamChunk.tool_call(name, %{}, %{id: id, index: index})
     end
   end
 
@@ -837,8 +848,14 @@ defmodule ReqLLM.Provider.Defaults do
        })
        when is_binary(name) do
     case Jason.decode(args_json || "{}") do
-      {:ok, args} -> ReqLLM.StreamChunk.tool_call(name, args, %{id: id})
-      {:error, _} -> ReqLLM.StreamChunk.tool_call(name, %{}, %{id: id})
+      {:ok, args} when is_map(args) ->
+        ReqLLM.StreamChunk.tool_call(name, args, %{id: id})
+
+      {:ok, _} ->
+        ReqLLM.StreamChunk.tool_call(name, %{}, %{id: id})
+
+      {:error, _} ->
+        ReqLLM.StreamChunk.tool_call(name, %{}, %{id: id})
     end
   end
 

@@ -36,3 +36,7 @@ req_llm-*.tar
 .expert
 
 .env
+
+# Local Hex/Mix homes (used for sandboxed deps.get/test runs)
+.hex/
+.mix/
